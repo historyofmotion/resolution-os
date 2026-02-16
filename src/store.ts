@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { db } from "./db";
+import { db, initializeDatabase } from "./db";
 import type { Goal } from "./types";
 
 type State = {
@@ -15,6 +15,7 @@ export const useStore = create<State>((set, get) => ({
   goals: [],
   isHydrated: false,
   hydrate: async () => {
+    await initializeDatabase();
     const goals = await db.goals.toArray();
     set({ goals, isHydrated: true });
   },

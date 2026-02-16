@@ -4,6 +4,7 @@ import { AddGoalModal } from "./AddGoalModal";
 import { CheckInModal } from "./CheckInModal";
 import { EditGoalModal } from "./EditGoalModal";
 import { GoalCard } from "./GoalCard";
+import { OverallProgress } from "./OverallProgress";
 import type { Goal } from "./types";
 
 export default function App() {
@@ -35,7 +36,6 @@ export default function App() {
       newGoals[index - 1],
       newGoals[index],
     ];
-    // Update manualOrder for both goals
     newGoals[index].manualOrder = Date.now() - index;
     newGoals[index - 1].manualOrder = Date.now() - (index - 1);
     await reorderGoals(newGoals);
@@ -48,7 +48,6 @@ export default function App() {
       newGoals[index + 1],
       newGoals[index],
     ];
-    // Update manualOrder for both goals
     newGoals[index].manualOrder = Date.now() - index;
     newGoals[index + 1].manualOrder = Date.now() - (index + 1);
     await reorderGoals(newGoals);
@@ -78,17 +77,10 @@ export default function App() {
 
     const newGoals = [...goals];
     const draggedGoal = newGoals[draggedIndex];
-
-    // Remove from original position
     newGoals.splice(draggedIndex, 1);
-
-    // Adjust drop index if we removed an item before it
     const adjustedDropIndex = draggedIndex < dropIndex ? dropIndex - 1 : dropIndex;
-
-    // Insert at new position
     newGoals.splice(adjustedDropIndex, 0, draggedGoal);
 
-    // Update manualOrder for all goals
     for (let i = 0; i < newGoals.length; i++) {
       newGoals[i].manualOrder = Date.now() - i;
     }
@@ -98,7 +90,7 @@ export default function App() {
   };
 
   return (
-    <div className="p-6 max-w-3xl mx-auto">
+    <div className="p-6 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">Resolution OS</h1>
         <button
@@ -117,23 +109,26 @@ export default function App() {
           <p className="text-sm">Click "Add Goal" to get started!</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {goals.map((goal, index) => (
-            <GoalCard
-              key={goal.id}
-              goal={goal}
-              index={index}
-              totalGoals={goals.length}
-              onEdit={handleEdit}
-              onCheckIn={handleCheckIn}
-              onMoveUp={handleMoveUp}
-              onMoveDown={handleMoveDown}
-              onDragStart={handleDragStart}
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-            />
-          ))}
-        </div>
+        <>
+          <OverallProgress goals={goals} />
+          <div className="space-y-3">
+            {goals.map((goal, index) => (
+              <GoalCard
+                key={goal.id}
+                goal={goal}
+                index={index}
+                totalGoals={goals.length}
+                onEdit={handleEdit}
+                onCheckIn={handleCheckIn}
+                onMoveUp={handleMoveUp}
+                onMoveDown={handleMoveDown}
+                onDragStart={handleDragStart}
+                onDragOver={handleDragOver}
+                onDrop={handleDrop}
+              />
+            ))}
+          </div>
+        </>
       )}
 
       <AddGoalModal
