@@ -66,18 +66,30 @@ export default function App() {
 
   const handleDrop = async (e: React.DragEvent, dropIndex: number) => {
     e.preventDefault();
-    if (draggedIndex === null || draggedIndex === dropIndex) {
+    if (draggedIndex === null) {
+      setDraggedIndex(null);
+      return;
+    }
+
+    if (draggedIndex === dropIndex) {
       setDraggedIndex(null);
       return;
     }
 
     const newGoals = [...goals];
     const draggedGoal = newGoals[draggedIndex];
-    newGoals.splice(draggedIndex, 1);
-    newGoals.splice(dropIndex, 0, draggedGoal);
 
-    // Update manualOrder for affected goals
-    for (let i = Math.min(draggedIndex, dropIndex); i <= Math.max(draggedIndex, dropIndex); i++) {
+    // Remove from original position
+    newGoals.splice(draggedIndex, 1);
+
+    // Adjust drop index if we removed an item before it
+    const adjustedDropIndex = draggedIndex < dropIndex ? dropIndex - 1 : dropIndex;
+
+    // Insert at new position
+    newGoals.splice(adjustedDropIndex, 0, draggedGoal);
+
+    // Update manualOrder for all goals
+    for (let i = 0; i < newGoals.length; i++) {
       newGoals[i].manualOrder = Date.now() - i;
     }
 

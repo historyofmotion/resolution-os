@@ -43,9 +43,20 @@ export function GoalCard({
   return (
     <div
       draggable
-      onDragStart={onDragStart}
-      onDragOver={onDragOver}
-      onDrop={onDrop}
+      onDragStart={(e) => {
+        e.stopPropagation();
+        onDragStart(e, index);
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onDragOver(e);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onDrop(e, index);
+      }}
       className="mb-3 p-4 bg-white rounded-xl border border-gray-200 hover:border-gray-300 cursor-move transition-colors"
     >
       <div className="flex items-start justify-between mb-2">
@@ -85,7 +96,7 @@ export function GoalCard({
       </div>
 
       {lastCheckin && (
-        <div className="mb-2 p-2 bg-gray-50 rounded text-sm">
+        <div className="mb-3 p-2 bg-gray-50 rounded text-sm">
           <p className="text-gray-700">
             {lastCheckin.note || "Recent check-in"}
           </p>
@@ -98,21 +109,23 @@ export function GoalCard({
       <div className="flex gap-2 mb-3">
         <button
           onClick={() => onCheckIn(goal)}
-          className="flex-1 px-3 py-1 text-sm bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors"
+          className="flex-1 px-4 py-2 text-sm font-medium bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
         >
-          Check In
+          ✓ Check In
         </button>
         <button
           onClick={() => onEdit(goal)}
-          className="flex-1 px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors"
+          className="px-3 py-2 text-lg bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
+          title="Edit"
         >
-          Edit
+          ✏️
         </button>
         <button
           onClick={handleDelete}
-          className="flex-1 px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors"
+          className="px-3 py-2 text-lg bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors"
+          title="Delete"
         >
-          Delete
+          🗑️
         </button>
       </div>
 
@@ -120,14 +133,14 @@ export function GoalCard({
         <button
           onClick={() => onMoveUp(goal, index)}
           disabled={index === 0}
-          className="flex-1 px-2 py-1 text-xs border rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="px-2 py-1 text-xs border rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           ↑
         </button>
         <button
           onClick={() => onMoveDown(goal, index)}
           disabled={index === totalGoals - 1}
-          className="flex-1 px-2 py-1 text-xs border rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="px-2 py-1 text-xs border rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           ↓
         </button>
